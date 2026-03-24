@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meta Ads Intelligence — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f6f7f9;--white:#fff;--s1:#edeef1;--s2:#e2e4e9;--border:#d5d8de;--border2:#c0c5ce;--text:#1a1d23;--text2:#3d4450;--muted:#6b7280;--muted2:#9ca3af;--blue:#2563eb;--blue-bg:#eff6ff;--blue-border:#bfdbfe;--green:#059669;--green-bg:#ecfdf5;--green-border:#a7f3d0;--red:#dc2626;--red-bg:#fef2f2;--red-border:#fecaca;--amber:#d97706;--amber-bg:#fffbeb;--amber-border:#fde68a;--violet:#7c3aed;--cyan:#0891b2;--r:12px;--rs:8px;--shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);--shadow-md:0 4px 6px rgba(0,0,0,.05),0 2px 4px rgba(0,0,0,.04);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Google Sans Text',sans-serif;font-size:14px;min-height:100vh;}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;height:56px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;box-shadow:var(--shadow);}
+.brand{display:flex;align-items:center;gap:10px;}.brand-icon{width:32px;height:32px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;font-size:14px;font-weight:700;}.brand-name{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;letter-spacing:.5px;}.brand-sub{font-size:10px;color:var(--muted);}
+.nav-tabs{display:flex;gap:2px;background:var(--s1);padding:3px;border-radius:10px;}.ntab{padding:7px 16px;border-radius:8px;border:none;cursor:pointer;font-family:'Google Sans Text',sans-serif;font-size:12px;font-weight:500;background:transparent;color:var(--muted);transition:all .2s;}.ntab.on{background:var(--white);color:var(--text);box-shadow:var(--shadow);}.ntab:hover:not(.on){color:var(--text2);}
+.nav-right{display:flex;gap:8px;}.nav-badge{font-family:'JetBrains Mono',monospace;font-size:10px;padding:4px 10px;border-radius:6px;font-weight:500;}
+.b-blue{background:var(--blue-bg);color:var(--blue);}.b-green{background:var(--green-bg);color:var(--green);}.b-red{background:var(--red-bg);color:var(--red);}.b-amber{background:var(--amber-bg);color:var(--amber);}.b-muted{background:var(--s1);color:var(--muted);}
+.page{display:none;padding:72px 24px 48px;max-width:1480px;margin:0 auto;}.page.on{display:block;}
+.hero{margin-bottom:20px;}.hero h1{font-size:24px;font-weight:700;margin-bottom:2px;}.hero p{color:var(--muted);font-size:13px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}.mb{margin-bottom:20px;}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);transition:box-shadow .2s;animation:fadeIn .3s ease both;}.card:hover{box-shadow:var(--shadow-md);}
+.card-hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;}.ctitle{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);}.ctag{font-family:'JetBrains Mono',monospace;font-size:9px;padding:3px 8px;border-radius:4px;background:var(--s1);color:var(--muted);}
+.slabel{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px;margin-bottom:14px;}.slabel::after{content:'';flex:1;height:1px;background:var(--border);}
+.kv{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:26px;line-height:1;margin-bottom:4px;}.krow{display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap;}.badge{font-family:'JetBrains Mono',monospace;font-size:9px;padding:2px 8px;border-radius:4px;font-weight:500;}.delta{font-size:11px;font-family:'JetBrains Mono',monospace;font-weight:500;}.delta.up{color:var(--green);}.delta.dn{color:var(--red);}
+.kbar{height:3px;background:var(--s1);border-radius:2px;margin-top:10px;overflow:hidden;}.kbar-fill{height:100%;border-radius:2px;transition:width 1.2s ease;}
+.alert{border-radius:var(--r);padding:14px 18px;margin-bottom:18px;display:flex;align-items:flex-start;gap:12px;border:1px solid;font-size:13px;line-height:1.7;}.alert.info{background:var(--blue-bg);border-color:var(--blue-border);}.alert-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.tbl{width:100%;border-collapse:collapse;}.tbl th{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:2px solid var(--border);background:var(--bg);}.tbl td{padding:10px 12px;border-bottom:1px solid var(--s1);font-size:13px;}.tbl tr:last-child td{border-bottom:none;}.tbl tr:hover td{background:var(--bg);}.tbl .total-row td{background:var(--blue-bg);font-weight:600;border-top:2px solid var(--blue-border);}.mono{font-family:'JetBrains Mono',monospace;font-size:12px;}
+.loading{position:fixed;inset:0;z-index:9999;background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .5s;}.loading.hide{opacity:0;pointer-events:none;}.spinner{width:36px;height:36px;border:3px solid var(--s2);border-top-color:var(--blue);border-radius:50%;animation:spin 1s linear infinite;}@keyframes spin{to{transform:rotate(360deg)}}.load-text{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);letter-spacing:1px;}
+.demo-banner{background:var(--amber-bg);border:1px solid var(--amber-border);border-radius:var(--rs);padding:10px 16px;margin-bottom:16px;font-size:12px;color:var(--amber);display:flex;align-items:center;gap:8px;}
+.insight{display:flex;gap:12px;padding:14px;border-radius:var(--rs);margin-bottom:8px;border-left:3px solid;}
+.insight.good{background:var(--green-bg);border-color:var(--green);}.insight.bad{background:var(--red-bg);border-color:var(--red);}.insight.warn{background:var(--amber-bg);border-color:var(--amber);}.insight.info{background:var(--blue-bg);border-color:var(--blue);}
+.ins-icon{font-size:16px;flex-shrink:0;}.ins-title{font-size:13px;font-weight:700;margin-bottom:2px;}.ins-desc{font-size:12px;color:var(--text2);line-height:1.7;}
+.compare-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.compare-cell{background:var(--white);border:1px solid var(--border);border-radius:var(--rs);padding:12px;text-align:center;}
+.compare-cell .cc-page{font-size:11px;color:var(--muted);margin-bottom:4px;}.compare-cell .cc-val{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:600;}.compare-cell .cc-delta{font-size:10px;margin-top:2px;}
+.note-item{display:flex;gap:10px;padding:10px 14px;background:var(--white);border:1px solid var(--border);border-radius:var(--rs);margin-bottom:6px;align-items:flex-start;}
+.note-item .note-text{flex:1;font-size:13px;line-height:1.6;}.note-item .note-time{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted2);white-space:nowrap;margin-top:2px;}
+.note-del{cursor:pointer;color:var(--muted2);font-size:16px;padding:2px 4px;border-radius:4px;flex-shrink:0;}.note-del:hover{color:var(--red);background:var(--red-bg);}
+.note-input-row{display:flex;gap:8px;margin-bottom:14px;}
+.note-input{flex:1;background:var(--white);border:1px solid var(--border);color:var(--text);border-radius:var(--rs);padding:10px 14px;font-size:13px;font-family:'Google Sans Text',sans-serif;outline:none;resize:none;min-height:40px;}
+.note-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.note-btn{padding:10px 18px;border:none;border-radius:var(--rs);cursor:pointer;font-family:'Google Sans Text',sans-serif;font-weight:600;font-size:12px;background:var(--blue);color:white;transition:all .15s;white-space:nowrap;}.note-btn:hover{background:#1d4ed8;}
+.cmp-block{margin-bottom:16px;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.cmp-header{padding:10px 16px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px;}
+.cmp-header.month-a{background:#fff3cd;color:#856404;border-bottom:2px solid #ffc107;}
+.cmp-header.month-b{background:#d1ecf1;color:#0c5460;border-bottom:2px solid #17a2b8;}
+.cmp-tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.cmp-tbl th{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:right;padding:8px 10px;border-bottom:1px solid var(--border);background:var(--bg);}
+.cmp-tbl th:first-child{text-align:left;}
+.cmp-tbl td{padding:8px 10px;border-bottom:1px solid var(--s1);font-family:'JetBrains Mono',monospace;font-size:11px;text-align:right;}
+.cmp-tbl td:first-child{text-align:left;font-family:'Google Sans Text',sans-serif;font-size:12px;font-weight:500;}
+.cmp-tbl tr:last-child td{border-bottom:none;}
+.cmp-tbl .cmp-total td{background:var(--amber-bg);font-weight:700;border-top:2px solid var(--amber-border);}
+.cmp-tbl .cmp-total-b td{background:var(--blue-bg);font-weight:700;border-top:2px solid var(--blue-border);}
+.doc-card{background:var(--white);border:2px solid var(--blue-border);border-radius:var(--r);padding:28px;page-break-inside:avoid;}
+.doc-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--s1);font-size:13px;}
+.doc-row:last-child{border-bottom:none;}
+.doc-key{color:var(--muted);}.doc-val{font-family:'JetBrains Mono',monospace;font-weight:500;}
+.doc-section{font-size:14px;font-weight:700;margin:18px 0 10px;padding-top:14px;border-top:2px solid var(--border);}
+.doc-footer{margin-top:20px;padding:14px;background:var(--blue-bg);border:1px solid var(--blue-border);border-radius:var(--rs);font-size:12px;color:var(--text2);line-height:1.8;}
+.justify-item{display:flex;gap:12px;padding:14px;background:var(--white);border:1px solid var(--border);border-radius:var(--rs);margin-bottom:8px;}
+.justify-icon{font-size:18px;flex-shrink:0;}.justify-title{font-size:13px;font-weight:700;margin-bottom:3px;}.justify-desc{font-size:12px;color:var(--text2);line-height:1.7;}
+.form-group{margin-bottom:0;}
+.form-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px;}
+.form-input{width:100%;background:var(--white);border:1px solid var(--border);color:var(--text);border-radius:var(--rs);padding:10px 14px;font-size:14px;font-family:'Google Sans Text',sans-serif;outline:none;}
+.form-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.result-box{background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);padding:14px;text-align:center;}
+.result-val{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;margin-bottom:3px;}
+.result-lbl{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.budget-bar-wrap{background:var(--s1);border-radius:6px;height:10px;overflow:hidden;margin:8px 0;}
+.budget-bar-fill{height:100%;border-radius:6px;transition:width .6s ease;}
+@media print{nav,.month-selector,.note-btn,.form-input,.alert,.loading,.nav-tabs,.nav-right,.hero,.slabel,.card:not(.doc-card){display:none!important;}.page{display:block!important;padding:0!important;}.doc-card{border:1px solid #333!important;break-inside:avoid;}}
+.month-selector{display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+.month-select{padding:8px 14px;border-radius:8px;border:1px solid var(--border);cursor:pointer;font-family:'Google Sans Text',sans-serif;font-size:13px;font-weight:500;background:var(--white);color:var(--text);box-shadow:var(--shadow);outline:none;appearance:auto;}
+.month-select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.month-select-sm{min-width:100px;}.month-select-yr{min-width:90px;}
+.month-label{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-right:4px;}
+.donut-legend{margin-top:14px;}.donut-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--s1);font-size:12px;}.donut-row:last-child{border-bottom:none;}.donut-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}.donut-name{flex:1;margin-left:8px;color:var(--text2);}.donut-val{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;margin-right:8px;}.donut-pct{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);min-width:40px;text-align:right;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1100px){.g4,.g3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.page{padding:64px 12px 40px}nav{padding:0 12px}.g2,.g3,.g4{grid-template-columns:1fr}.nav-right{display:none}}
+</style>
+</head>
+<body>
+
+<div class="loading" id="loading"><div class="spinner"></div><div class="load-text">กำลังโหลดข้อมูลจาก Google Sheet...</div></div>
+
+<nav>
+  <div class="brand"><div class="brand-icon">M</div><div><div class="brand-name">META ADS INTEL</div><div class="brand-sub" id="nav-sub">กำลังโหลด...</div></div></div>
+  <div class="nav-tabs">
+    <button class="ntab on" onclick="go('p1',this)">📊 Overview</button>
+    <button class="ntab" onclick="go('p2',this)">🔬 Analysis</button>
+    <button class="ntab" onclick="go('p4',this)">💰 เบิกงบ</button>
+  </div>
+  <div class="nav-right" id="nav-badges"></div>
+</nav>
+
+<!-- PAGE 1: OVERVIEW -->
+<div class="page on" id="p1">
+  <div class="hero"><h1>📊 Performance Overview</h1></div>
+  <div id="demo-banner"></div>
+  <div id="overview-alert" class="alert info mb" style="display:none;"><div class="alert-icon">📌</div><div id="overview-alert-text"></div></div>
+  <div class="month-selector"><span class="month-label">เลือกเดือน:</span><select class="month-select month-select-sm" id="sel-m1" onchange="onSelChange('p1')"></select><select class="month-select month-select-yr" id="sel-y1" onchange="onSelChange('p1')"></select></div>
+  <div class="slabel">Revenue & Profitability</div><div class="g4 mb" id="kpi-profit"></div>
+  <div class="slabel">Ad Performance</div><div class="g4 mb" id="kpi-ads"></div>
+  <div class="slabel" id="chart-section-label">Revenue vs Ad Spend แยกเพจ</div><div class="g2 mb" id="chart-container"></div>
+  <div class="slabel">สัดส่วนแยกเพจ</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;" class="mb" id="donut-container"></div>
+  <div id="tables-container"></div>
+</div>
+
+<!-- PAGE 2-4 placeholders -->
+<div class="page" id="p2">
+  <div class="hero"><h1>🔬 Deep Analysis</h1><p id="p2-sub">วิเคราะห์เชิงลึก — เลือก 2 เดือนเปรียบเทียบ</p></div>
+
+  <!-- Month Picker: select 2 months + calculate button -->
+  <div class="card mb" style="padding:16px 20px;">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <span class="month-label" style="margin:0;">เดือน A:</span>
+      <select class="month-select month-select-sm" id="sel-mA" onchange="onSelChange('pA')"></select>
+      <select class="month-select month-select-yr" id="sel-yA" onchange="onSelChange('pA')"></select>
+      <span class="month-label" style="margin:0 0 0 12px;">เดือน B:</span>
+      <select class="month-select month-select-sm" id="sel-mB" onchange="onSelChange('pB')"></select>
+      <select class="month-select month-select-yr" id="sel-yB" onchange="onSelChange('pB')"></select>
+      <button class="note-btn" style="margin-left:auto;padding:10px 24px;font-size:13px;" onclick="calcComparison()">📊 คำนวณเปรียบเทียบ</button>
+    </div>
+  </div>
+
+  <div id="p2-alert" class="alert info mb" style="display:none;"><div class="alert-icon">⚠️</div><div id="p2-alert-text"></div></div>
+
+  <div id="p2-compare"></div>
+
+  <div class="slabel">Key Insights (วิเคราะห์อัตโนมัติ)</div>
+  <div class="g2 mb" id="p2-insights"></div>
+
+  <div class="slabel">Charts เปรียบเทียบ</div>
+  <div class="g2 mb" id="p2-charts"></div>
+
+  <div class="slabel">บันทึกเพิ่มเติม (พิมพ์เองได้)</div>
+  <div class="card mb">
+    <div class="note-input-row">
+      <textarea class="note-input" id="note-input" placeholder="พิมพ์บันทึก/วิเคราะห์เพิ่มเติมตรงนี้..." rows="2"></textarea>
+      <button class="note-btn" onclick="addNote()">+ เพิ่มบันทึก</button>
+    </div>
+    <div id="note-list"></div>
+  </div>
+</div>
+<div class="page" id="p4">
+  <div class="hero"><h1>💰 เบิกงบโฆษณา</h1><p>คำนวณงบ · ROI Justification · เอกสารขออนุมัติ</p></div>
+
+  <!-- Month Picker -->
+  <div class="card mb" style="padding:14px 20px;">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <span class="month-label" style="margin:0;">อ้างอิงข้อมูลเดือน:</span>
+      <select class="month-select month-select-sm" id="sel-m4" onchange="onSelChange('p4')"></select>
+      <select class="month-select month-select-yr" id="sel-y4" onchange="onSelChange('p4')"></select>
+    </div>
+  </div>
+
+  <!-- Section 1: สรุปผลประกอบการเดือนที่เลือก -->
+  <div class="slabel">สรุปผลประกอบการ (เดือนที่เลือก)</div>
+  <div class="g4 mb" id="p4-kpi"></div>
+  <div class="card mb" style="overflow-x:auto;" id="p4-summary-table"></div>
+
+  <!-- Section 2: กรอกข้อมูลงบ -->
+  <div class="slabel">กรอกข้อมูลงบประมาณ</div>
+  <div class="card mb">
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;">
+      <div class="form-group"><label class="form-label">งบประมาณทั้งหมด (฿)</label><input class="form-input" id="p4-budget" type="number" value="300000"></div>
+      <div class="form-group"><label class="form-label">งบที่ใช้ไปแล้ว (฿)</label><input class="form-input" id="p4-spent" type="number" placeholder="จะดึงจาก Ad Spend เดือนที่เลือก"></div>
+      <div class="form-group"><label class="form-label">Burn Rate ต่อวัน (฿)</label><input class="form-input" id="p4-burn" type="number" value="10000"></div>
+      <div class="form-group"><label class="form-label">จำนวนวันในเดือน</label><input class="form-input" id="p4-days" type="number" value="30"></div>
+    </div>
+    <div style="border-top:1px solid var(--border);margin:16px 0;padding-top:16px;">
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;">
+        <div class="form-group"><label class="form-label" style="color:var(--blue);font-weight:700;">💰 งบที่ต้องการเบิก (฿)</label><input class="form-input" id="p4-topup" type="number" placeholder="ใส่จำนวนเงินที่ต้องการเบิก" style="border-color:var(--blue);font-size:16px;font-weight:600;"></div>
+        <div class="form-group"><label class="form-label">หมายเหตุ / เหตุผลเพิ่มเติม</label><input class="form-input" id="p4-note" type="text" placeholder="เช่น เบิกงบเดือน มี.ค. 2569"></div>
+      </div>
+    </div>
+    <button class="note-btn" style="width:100%;padding:14px;font-size:14px;margin-top:4px;" onclick="calcP4()">📊 คำนวณ & สร้างเอกสาร</button>
+  </div>
+
+  <!-- Section 3: ผลคำนวณ -->
+  <div id="p4-results" style="display:none;">
+
+    <div class="slabel">ผลคำนวณงบประมาณ</div>
+    <div class="g4 mb" id="p4-calc-kpi"></div>
+
+    <div class="g2 mb">
+      <!-- งบคงเหลือ -->
+      <div class="card" id="p4-budget-status"></div>
+      <!-- Revenue & Profit คาดการณ์ -->
+      <div class="card" id="p4-projection"></div>
+    </div>
+
+    <!-- ROI Justification -->
+    <div class="slabel">ROI Justification — เหตุผลที่ควรเพิ่มงบ</div>
+    <div class="g2 mb" id="p4-justification"></div>
+
+    <!-- เอกสารขออนุมัติ -->
+    <div class="slabel">เอกสารขออนุมัติงบโฆษณา</div>
+    <div id="p4-document" class="mb"></div>
+    <div style="text-align:center;margin-bottom:24px;">
+      <button class="note-btn" style="padding:12px 32px;font-size:13px;background:var(--green);" onclick="window.print()">🖨️ พิมพ์ / Screenshot เอกสาร</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// ★★★ CONFIG — ใส่ URL Publish to Web ตรงนี้ ★★★
+// ═══════════════════════════════════════════════════════
+// วิธี: Google Sheet → File → Share → Publish to web
+//       เลือก Sheet (SUMMARY / SALES) → CSV → Publish
+//       Copy URL มาวางด้านล่าง
+const SHEET_URLS = {
+  SUMMARY: '',  // ← วาง URL ของ Sheet "SUMMARY"
+  SALES: '',    // ← วาง URL ของ Sheet "SALES"
+};
+// ═══════════════════════════════════════════════════════
+
+const DEMO = !SHEET_URLS.SUMMARY || !SHEET_URLS.SALES;
+const PAGES=['เพจหลัก','เพจดอนเมือง','เพจดูดควัน','เพจตรัง'];
+const PI=['🏠','✈️','💨','🌴'];
+const PC=['#2563eb','#0891b2','#059669','#d97706'];
+let ALL={},PERIODS=[],latestP='',prevP='',selectedP='';
+
+// ═══════ INIT ═══════
+window.addEventListener('DOMContentLoaded',async()=>{
+  try{
+    DEMO ? loadDemo() : await loadSheets();
+    PERIODS=Object.keys(ALL).sort();
+    latestP=PERIODS[PERIODS.length-1]||'';
+    prevP=PERIODS.length>=2?PERIODS[PERIODS.length-2]:'';
+    selectedP=latestP;
+    renderNav();renderMonthSelector();renderOverview();initAnalysis();initP4();
+    const el=document.getElementById('loading');el.classList.add('hide');setTimeout(()=>el.style.display='none',500);
+  }catch(e){document.getElementById('loading').innerHTML=`<div style="padding:24px;background:var(--red-bg);border:1px solid var(--red-border);border-radius:12px;text-align:center;max-width:480px;"><h3 style="color:var(--red);margin-bottom:8px;">⚠️ โหลดไม่สำเร็จ</h3><p style="color:var(--text2);font-size:13px;">${e.message}</p></div>`;}
+});
+
+// ═══════ FETCH SHEETS ═══════
+async function loadSheets(){
+  const[s1,s2]=await Promise.all([fetch(SHEET_URLS.SUMMARY).then(r=>r.text()),fetch(SHEET_URLS.SALES).then(r=>r.text())]);
+  parseSummary(s1);parseSales(s2);
+}
+function csvRows(csv){const rows=[];let cur='',inQ=false;for(let i=0;i<csv.length;i++){const c=csv[i];if(c==='"'){inQ=!inQ;continue;}if(c==='\n'&&!inQ){rows.push(cur);cur='';continue;}if(c==='\r')continue;cur+=c;}if(cur)rows.push(cur);return rows.map(r=>{const cols=[];let cell='',q=false;for(let i=0;i<r.length;i++){const c=r[i];if(c==='"'){q=!q;continue;}if(c===','&&!q){cols.push(cell.trim());cell='';continue;}cell+=c;}cols.push(cell.trim());return cols;});}
+
+function parseSummary(csv){
+  const rows=csvRows(csv);
+  let hIdx=-1;
+  for(let i=0;i<rows.length;i++){if(rows[i].some(c=>c.includes('Spend'))){hIdx=i;break;}}
+  if(hIdx===-1)return;
+  for(let i=hIdx+1;i<rows.length;i++){
+    const r=rows[i],ds=r[0]||'',pg=r[2]||'';
+    if(!ds.match(/^\d{4}/))continue;
+    if(pg.includes('รวม')||pg.includes('📊'))continue;
+    if(!PAGES.includes(pg))continue;
+    const p=ds.substring(0,7);if(!p.match(/^\d{4}-\d{2}/))continue;
+    if(!ALL[p])ALL[p]={pages:{},sales:{}};
+    ALL[p].pages[pg]={spend:N(r[3]),messages:N(r[4]),newMsg:N(r[5]),purchases:N(r[6]),impressions:N(r[7]),reach:N(r[8]),clicks:N(r[9]),ctr:N(r[10]),cpm:N(r[11]),costMsg:N(r[12]),hookRate:N(r[13]),thruPlayRate:N(r[14]),video3s:N(r[15]),thruPlay:N(r[16]),frequency:N(r[17])};
+  }
+}
+function parseSales(csv){
+  const rows=csvRows(csv);
+  for(let i=0;i<rows.length;i++){
+    const r=rows[i],ds=r[0]||'',pg=r[2]||'';
+    if(!ds.match(/^\d{4}/))continue;if(!PAGES.includes(pg))continue;
+    const p=ds.substring(0,7);if(!p.match(/^\d{4}-\d{2}/))continue;
+    if(!ALL[p])ALL[p]={pages:{},sales:{}};
+    ALL[p].sales[pg]={revenue:N(r[3]),cogs:N(r[4])};
+  }
+}
+
+// ═══════ DEMO DATA ═══════
+function loadDemo(){
+  ALL={'2026-01':{pages:{'เพจหลัก':{spend:133148.53,messages:2623,newMsg:1857,purchases:66,impressions:725143,reach:432696,clicks:32347,ctr:4.46,cpm:183.62,costMsg:50.76,hookRate:30.17,thruPlayRate:9.54,video3s:218743,thruPlay:69179,frequency:1.68,engaged3:724},'เพจดอนเมือง':{spend:44075.15,messages:634,newMsg:497,purchases:1,impressions:245030,reach:153953,clicks:8983,ctr:3.67,cpm:179.88,costMsg:69.52,hookRate:29.59,thruPlayRate:7.69,video3s:72495,thruPlay:18849,frequency:1.59,engaged3:145},'เพจดูดควัน':{spend:42334.92,messages:485,newMsg:317,purchases:34,impressions:441713,reach:215131,clicks:7825,ctr:1.77,cpm:95.84,costMsg:87.29,hookRate:12.74,thruPlayRate:3.25,video3s:56294,thruPlay:14361,frequency:2.05,engaged3:182},'เพจตรัง':{spend:58058.53,messages:929,newMsg:740,purchases:8,impressions:429421,reach:258942,clicks:12771,ctr:2.97,cpm:135.20,costMsg:62.50,hookRate:25.47,thruPlayRate:6.80,video3s:109364,thruPlay:29187,frequency:1.66,engaged3:225}},sales:{'เพจหลัก':{revenue:841205.3,cogs:432981.84},'เพจดอนเมือง':{revenue:511573,cogs:301897.7},'เพจดูดควัน':{revenue:538269,cogs:239143.2},'เพจตรัง':{revenue:577608.6,cogs:354644.6}}},'2026-02':{pages:{'เพจหลัก':{spend:131787.46,messages:2635,newMsg:1826,purchases:74,impressions:680011,reach:418576,clicks:31628,ctr:4.65,cpm:193.80,costMsg:50.01,hookRate:31.51,thruPlayRate:9.97,video3s:214251,thruPlay:67795,frequency:1.62,engaged3:724},'เพจดอนเมือง':{spend:28228.18,messages:346,newMsg:281,purchases:1,impressions:139087,reach:81492,clicks:4889,ctr:3.52,cpm:202.95,costMsg:81.58,hookRate:25.43,thruPlayRate:6.59,video3s:35367,thruPlay:9172,frequency:1.71,engaged3:53},'เพจดูดควัน':{spend:30465.6,messages:371,newMsg:245,purchases:34,impressions:318716,reach:148667,clicks:5687,ctr:1.78,cpm:95.59,costMsg:82.12,hookRate:13.83,thruPlayRate:3.26,video3s:44069,thruPlay:10379,frequency:2.14,engaged3:131},'เพจตรัง':{spend:67136.61,messages:1225,newMsg:1016,purchases:12,impressions:433057,reach:233658,clicks:13962,ctr:3.22,cpm:155.03,costMsg:54.81,hookRate:24.55,thruPlayRate:7.19,video3s:106303,thruPlay:31134,frequency:1.85,engaged3:265}},sales:{'เพจหลัก':{revenue:832627.5,cogs:453617.41},'เพจดอนเมือง':{revenue:266195.5,cogs:130323.9},'เพจดูดควัน':{revenue:380288,cogs:155459.6},'เพจตรัง':{revenue:425284.4,cogs:221804}}}};
+}
+
+// ═══════ HELPERS ═══════
+function N(v){if(!v||v==='NaN'||v==='')return 0;const n=parseFloat(String(v).replace(/[,฿%×]/g,''));return isNaN(n)?0:n;}
+function F(n){return Math.round(n).toLocaleString();}
+function FK(n){return n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e3?(n/1e3).toFixed(0)+'K':F(n);}
+function FD(n,d){return n.toFixed(d||2);}
+function pct(c,p){return p>0?((c-p)/p*100):0;}
+function dH(c,p,inv){const v=pct(c,p),up=v>=0,cl=inv?(up?'dn':'up'):(up?'up':'dn');return`<span class="delta ${cl}">${up?'▲':'▼'}${Math.abs(v).toFixed(0)}%</span>`;}
+function apC(v){return v<=5?'var(--green)':v<=10?'var(--amber)':'var(--red)';}
+function pL(p){const m={'01':'ม.ค.','02':'ก.พ.','03':'มี.ค.','04':'เม.ย.','05':'พ.ค.','06':'มิ.ย.','07':'ก.ค.','08':'ส.ค.','09':'ก.ย.','10':'ต.ค.','11':'พ.ย.','12':'ธ.ค.'};const s=p.split('-');return(m[s[1]]||s[1])+' '+(parseInt(s[0])>2500?s[0]:(parseInt(s[0])+543));}
+function cT(d){const t={spend:0,messages:0,newMsg:0,purchases:0,impressions:0,reach:0,clicks:0,revenue:0,cogs:0};PAGES.forEach(pg=>{const a=d.pages[pg]||{},s=d.sales[pg]||{};t.spend+=a.spend||0;t.messages+=a.messages||0;t.purchases+=a.purchases||0;t.impressions+=a.impressions||0;t.clicks+=a.clicks||0;t.revenue+=s.revenue||0;t.cogs+=s.cogs||0;});t.gross=t.revenue-t.cogs;t.net=t.gross-t.spend;t.gm=t.revenue>0?t.gross/t.revenue*100:0;t.arPct=t.revenue>0?t.spend/t.revenue*100:0;t.roas=t.spend>0?t.revenue/t.spend:0;t.cMsg=t.messages>0?t.spend/t.messages:0;t.ctr=t.impressions>0?t.clicks/t.impressions*100:0;t.cpm=t.impressions>0?t.spend/t.impressions*1000:0;return t;}
+function go(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('on'));document.getElementById(id).classList.add('on');btn.classList.add('on');window.scrollTo(0,0);}
+
+// ═══════ CHARTS ═══════
+Chart.defaults.color='#6b7280';Chart.defaults.font.family="'JetBrains Mono',monospace";Chart.defaults.font.size=10;
+
+// ═══════ RENDER ═══════
+function renderNav(){
+  document.getElementById('nav-sub').textContent=PERIODS.map(pL).join(' vs ')+' · Dashboard'+(DEMO?' (Demo)':'');
+  document.getElementById('nav-badges').innerHTML=PERIODS.map(p=>{const t=cT(ALL[p]);return`<span class="nav-badge b-blue">${pL(p)} Rev ${FK(t.revenue)}฿</span>`;}).join('');
+}
+
+// ═══════ MONTH SELECTOR ═══════
+// Month/Year dropdown system
+const MONTH_NAMES={'01':'มกราคม','02':'กุมภาพันธ์','03':'มีนาคม','04':'เมษายน','05':'พฤษภาคม','06':'มิถุนายน','07':'กรกฎาคม','08':'สิงหาคม','09':'กันยายน','10':'ตุลาคม','11':'พฤศจิกายน','12':'ธันวาคม'};
+const YEARS=['2569','2570'];
+const YEAR_MAP={'2569':'2026','2570':'2027'};
+const YEAR_MAP_REV={'2026':'2569','2027':'2570'};
+
+function monthOpts(selMonth){
+  return Object.entries(MONTH_NAMES).map(([k,v])=>`<option value="${k}" ${k===selMonth?'selected':''}>${v}</option>`).join('');
+}
+function yearOpts(selYear){
+  return YEARS.map(y=>`<option value="${y}" ${y===selYear?'selected':''}>${y}</option>`).join('');
+}
+function toKey(m,yThai){ return (YEAR_MAP[yThai]||'2026')+'-'+m; }
+function fromKey(key){ const s=key.split('-'); return { m:s[1], y:YEAR_MAP_REV[s[0]]||'2569' }; }
+
+function fillSelectors(mId,yId,key){
+  const p=fromKey(key);
+  document.getElementById(mId).innerHTML=monthOpts(p.m);
+  document.getElementById(yId).innerHTML=yearOpts(p.y);
+}
+function readSelectors(mId,yId){
+  return toKey(document.getElementById(mId).value, document.getElementById(yId).value);
+}
+
+function onSelChange(page){
+  if(page==='p1'){
+    const key=readSelectors('sel-m1','sel-y1');
+    if(!ALL[key]){alert('ยังไม่มีข้อมูลเดือน '+pL(key));fillSelectors('sel-m1','sel-y1',selectedP);return;}
+    selectedP=key;renderOverview();
+  } else if(page==='pA'){
+    const key=readSelectors('sel-mA','sel-yA');
+    if(!ALL[key]){alert('ยังไม่มีข้อมูลเดือน '+pL(key));fillSelectors('sel-mA','sel-yA',pickA);return;}
+    pickA=key;
+  } else if(page==='pB'){
+    const key=readSelectors('sel-mB','sel-yB');
+    if(!ALL[key]){alert('ยังไม่มีข้อมูลเดือน '+pL(key));fillSelectors('sel-mB','sel-yB',pickB);return;}
+    pickB=key;
+  } else if(page==='p4'){
+    const key=readSelectors('sel-m4','sel-y4');
+    if(!ALL[key]){alert('ยังไม่มีข้อมูลเดือน '+pL(key));fillSelectors('sel-m4','sel-y4',selP4);return;}
+    selP4=key;renderP4Summary();
+  }
+}
+
+function renderMonthSelector(){ fillSelectors('sel-m1','sel-y1',selectedP); }
+function selectMonth(p){ selectedP=p;renderMonthSelector();renderOverview(); }
+
+// ═══════ RENDER OVERVIEW ═══════
+let activeCharts=[];
+function renderOverview(){
+  const cur=ALL[selectedP];
+  // Find previous period for comparison
+  const idx=PERIODS.indexOf(selectedP);
+  const prevKey=idx>0?PERIODS[idx-1]:'';
+  const prev=prevKey?ALL[prevKey]:null;
+  const ct=cT(cur),pt=prev?cT(prev):null;
+
+  if(DEMO)document.getElementById('demo-banner').innerHTML='<div class="demo-banner">⚠️ <strong>Demo Mode</strong> — ใส่ URL ใน SHEET_URLS ที่บรรทัดบนสุดของ &lt;script&gt; เพื่อดึงข้อมูลจาก Google Sheet จริง</div>';
+
+  // Alert
+  const al=document.getElementById('overview-alert');al.style.display='flex';
+  document.getElementById('overview-alert-text').innerHTML=`<strong>สรุป ${pL(selectedP)}:</strong> Revenue <strong>${FK(ct.revenue)}฿</strong> · Ad Spend <strong>${FK(ct.spend)}฿</strong> · COGS <strong>${FK(ct.cogs)}฿</strong> · Net Profit <strong>${FK(ct.net)}฿</strong> · Messages <strong>${F(ct.messages)}</strong> · Purchases <strong>${F(ct.purchases)}</strong>`;
+
+  // KPI Profit
+  document.getElementById('kpi-profit').innerHTML=[
+    kC('Total Revenue (ยอดขายทั้งหมด)',FK(ct.revenue)+'฿','var(--blue)',pt?dH(ct.revenue,pt.revenue):'',pL(selectedP),'b-blue',77),
+    kC('COGS (ต้นทุนสินค้า)',FK(ct.cogs)+'฿','var(--red)',pt?dH(ct.cogs,pt.cogs,'',true):'','GM '+FD(ct.gm,1)+'%','b-amber',72),
+    kC('Gross Profit (กำไรขั้นต้น)',FK(ct.gross)+'฿','var(--green)',pt?dH(ct.gross,pt.gross):'','Rev - COGS','b-green',83),
+    kC('Net Profit (กำไรสุทธิ)',FK(ct.net)+'฿','var(--green)',pt?dH(ct.net,pt.net):'','หลังหัก COGS + โฆษณา','b-green',78),
+  ].join('');
+
+  // KPI Ads
+  document.getElementById('kpi-ads').innerHTML=[
+    kC('Ad Spend (ค่าโฆษณาที่จ่าย)',FK(ct.spend)+'฿','var(--text)',pt?dH(ct.spend,pt.spend,'',true):'',pL(selectedP),'b-muted',65),
+    kC('Messages (ข้อความ)',F(ct.messages),'var(--blue)',pt?dH(ct.messages,pt.messages):'','Cost/Msg '+FD(ct.cMsg,0)+'฿','b-blue',60),
+    kC('Purchases (ยอดสั่งซื้อ)',F(ct.purchases),'var(--green)',pt?dH(ct.purchases,pt.purchases):'','CVR '+(ct.messages>0?(ct.purchases/ct.messages*100).toFixed(1):0)+'%','b-green',55),
+    kC('Ad/Revenue % (ค่าโฆษณา/ยอดขาย)',FD(ct.arPct,1)+'%',apC(ct.arPct),pt?dH(ct.arPct,pt.arPct,'',true):'','เป้า ≤5%',ct.arPct<=10?'b-green':'b-red',Math.max(10,100-ct.arPct*5)),
+  ].join('');
+
+  // Chart — only selected month
+  activeCharts.forEach(c=>c.destroy());activeCharts=[];
+  document.getElementById('chart-section-label').innerHTML=`Revenue vs Ad Spend แยกเพจ — ${pL(selectedP)}<span></span>`;
+  const cc=document.getElementById('chart-container');
+  cc.innerHTML='<div class="card"><div class="card-hd"><div class="ctitle">Revenue vs Ad Spend</div><div class="ctag">'+pL(selectedP)+'</div></div><canvas id="chR0" height="106"></canvas></div><div class="card"><div class="card-hd"><div class="ctitle">Net Profit แยกเพจ</div><div class="ctag">'+pL(selectedP)+'</div></div><canvas id="chR1" height="106"></canvas></div>';
+
+  const d=ALL[selectedP];
+  activeCharts.push(new Chart(document.getElementById('chR0'),{type:'bar',data:{labels:PAGES,datasets:[{label:'Revenue',data:PAGES.map(pg=>(d.sales[pg]||{}).revenue||0),backgroundColor:PC.map(c=>c+'cc'),borderColor:PC,borderWidth:1.5,borderRadius:4},{label:'Ad Spend',data:PAGES.map(pg=>(d.pages[pg]||{}).spend||0),backgroundColor:PC.map(c=>c+'44'),borderColor:PC,borderWidth:1,borderRadius:4}]},options:{responsive:true,scales:{y:{grid:{color:'#e5e7eb'},ticks:{callback:v=>FK(v)}},x:{grid:{display:false}}},plugins:{legend:{labels:{usePointStyle:true}}}}}));
+
+  const netData=PAGES.map(pg=>{const s=d.sales[pg]||{},a=d.pages[pg]||{};return(s.revenue||0)-(s.cogs||0)-(a.spend||0);});
+  activeCharts.push(new Chart(document.getElementById('chR1'),{type:'bar',data:{labels:PAGES,datasets:[{label:'Net Profit',data:netData,backgroundColor:netData.map(v=>v>=0?'#059669cc':'#dc2626cc'),borderColor:netData.map(v=>v>=0?'#059669':'#dc2626'),borderWidth:1.5,borderRadius:4}]},options:{responsive:true,scales:{y:{grid:{color:'#e5e7eb'},ticks:{callback:v=>FK(v)}},x:{grid:{display:false}}},plugins:{legend:{labels:{usePointStyle:true}}}}}));
+
+  // Donut Charts — Messages, Engaged 3, Ad Spend
+  renderDonuts(d);
+
+  // Table — only selected month
+  renderTables();
+}
+
+function renderDonuts(d){
+  const dc=document.getElementById('donut-container');
+  const configs=[
+    {title:'Messages ทั้งหมด',key:'messages',prefix:'',suffix:'',fmt:F},
+    {title:'ส่งข้อความโต้ตอบ 3 ครั้ง',key:'engaged3',prefix:'',suffix:'',fmt:F},
+    {title:'Ad Spend',key:'spend',prefix:'',suffix:'฿',fmt:FK},
+  ];
+  dc.innerHTML=configs.map((_,i)=>`<div class="card"><div class="card-hd"><div class="ctitle">${configs[i].title}</div><div class="ctag">${pL(selectedP)}</div></div><canvas id="donut${i}" height="86"></canvas><div class="donut-legend" id="donutLeg${i}"></div></div>`).join('');
+
+  configs.forEach((cfg,i)=>{
+    const vals=PAGES.map(pg=>(d.pages[pg]||{})[cfg.key]||0);
+    const total=vals.reduce((a,b)=>a+b,0);
+
+    activeCharts.push(new Chart(document.getElementById('donut'+i),{
+      type:'doughnut',
+      data:{labels:PAGES.map((pg,j)=>PI[j]+' '+pg),datasets:[{data:vals,backgroundColor:PC.map(c=>c+'cc'),borderColor:PC,borderWidth:2,hoverOffset:6}]},
+      options:{cutout:'62%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.label+': '+cfg.fmt(ctx.raw)+cfg.suffix+' ('+(total>0?(ctx.raw/total*100).toFixed(1):0)+'%)'}}}}
+    }));
+
+    // Legend with numbers + %
+    document.getElementById('donutLeg'+i).innerHTML=
+      `<div style="text-align:center;margin-bottom:10px;"><span style="font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:var(--text);">${cfg.fmt(total)}${cfg.suffix}</span><span style="font-size:11px;color:var(--muted);margin-left:6px;">รวม</span></div>`+
+      PAGES.map((pg,j)=>{
+        const v=vals[j],p=total>0?(v/total*100).toFixed(1):0;
+        return`<div class="donut-row"><div class="donut-dot" style="background:${PC[j]}"></div><div class="donut-name">${PI[j]} ${pg}</div><div class="donut-val">${cfg.fmt(v)}${cfg.suffix}</div><div class="donut-pct">${p}%</div></div>`;
+      }).join('');
+  });
+}
+
+function kC(t,v,c,d,s,bc,bp){return`<div class="card"><div class="ctitle">${t}</div><div style="display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;"><div class="kv" style="color:${c}">${v}</div>${d}</div><div class="krow"><span class="badge ${bc}">${s}</span></div><div class="kbar"><div class="kbar-fill" style="width:${bp}%;background:${c}"></div></div></div>`;}
+
+function renderTables(){
+  const tc=document.getElementById('tables-container');let h='';
+  const p=selectedP;
+  const d=ALL[p],t=cT(d);
+  h+=`<div class="slabel">ตาราง Full KPI — ${pL(p)}</div><div class="card mb" style="overflow-x:auto;"><table class="tbl"><thead><tr><th>เพจ</th><th>Revenue</th><th>COGS</th><th>Gross Profit</th><th>Ad Spend</th><th>Net Profit</th><th>Ad/Rev %</th><th>Messages</th><th>Purchases</th><th>Cost/Msg</th><th>CTR%</th><th>CPM</th></tr></thead><tbody>`;
+  PAGES.forEach((pg,i)=>{
+    const a=d.pages[pg]||{},s=d.sales[pg]||{},rv=s.revenue||0,cg=s.cogs||0,gr=rv-cg,sp=a.spend||0,nt=gr-sp,ar=rv>0?sp/rv*100:0;
+    h+=`<tr><td><strong>${PI[i]} ${pg}</strong></td><td class="mono">${F(rv)}฿</td><td class="mono">${F(cg)}฿</td><td class="mono" style="color:var(--green)">${F(gr)}฿</td><td class="mono">${F(sp)}฿</td><td class="mono" style="color:${nt>=0?'var(--green)':'var(--red)'}">${F(nt)}฿</td><td class="mono" style="color:${apC(ar)}">${FD(ar,1)}%</td><td class="mono">${F(a.messages||0)}</td><td class="mono">${a.purchases||0}</td><td class="mono">${FD(a.costMsg||0,0)}฿</td><td class="mono">${FD(a.ctr||0,2)}%</td><td class="mono">${FD(a.cpm||0,0)}฿</td></tr>`;
+  });
+  h+=`<tr class="total-row"><td><strong>📊 รวม</strong></td><td class="mono">${F(t.revenue)}฿</td><td class="mono">${F(t.cogs)}฿</td><td class="mono">${F(t.gross)}฿</td><td class="mono">${F(t.spend)}฿</td><td class="mono">${F(t.net)}฿</td><td class="mono">${FD(t.arPct,1)}%</td><td class="mono">${F(t.messages)}</td><td class="mono">${t.purchases}</td><td class="mono">${FD(t.cMsg,0)}฿</td><td class="mono">${FD(t.ctr,2)}%</td><td class="mono">${FD(t.cpm,0)}฿</td></tr></tbody></table></div>`;
+  tc.innerHTML=h;
+}
+// ═══════ PAGE 2: ANALYSIS ═══════
+let pickA='',pickB='',p2Charts=[];
+let analysisNotes=JSON.parse(localStorage.getItem('metaAdsNotes')||'[]');
+
+function initAnalysis(){
+  pickA=PERIODS.length>=2?PERIODS[PERIODS.length-2]:PERIODS[0]||'';
+  pickB=PERIODS[PERIODS.length-1]||'';
+  renderP2Pickers();
+  renderNotes();
+}
+function renderP2Pickers(){
+  fillSelectors('sel-mA','sel-yA',pickA);
+  fillSelectors('sel-mB','sel-yB',pickB);
+}
+
+function calcComparison(){
+  if(!pickA||!pickB||!ALL[pickA]||!ALL[pickB]){alert('กรุณาเลือกเดือนทั้ง 2 ก่อน');return;}
+  const dA=ALL[pickA],dB=ALL[pickB];
+  const tA=cT(dA),tB=cT(dB);
+
+  document.getElementById('p2-sub').textContent='เปรียบเทียบ '+pL(pickA)+' vs '+pL(pickB);
+
+  // Alert
+  const al=document.getElementById('p2-alert');al.style.display='flex';
+  const rc=pct(tB.revenue,tA.revenue),nc=pct(tB.net,tA.net),mc=pct(tB.messages,tA.messages),pc=pct(tB.purchases,tA.purchases);
+  document.getElementById('p2-alert-text').innerHTML=`<strong>${pL(pickB)} vs ${pL(pickA)}:</strong> Revenue ${rc>=0?'▲':'▼'}${Math.abs(rc).toFixed(0)}% · Net Profit ${nc>=0?'▲':'▼'}${Math.abs(nc).toFixed(0)}% · Messages ${mc>=0?'▲':'▼'}${Math.abs(mc).toFixed(0)}% · Purchases ${pc>=0?'▲':'▼'}${Math.abs(pc).toFixed(0)}%`;
+
+  // Comparison tables — like the spreadsheet image
+  const cols=['งบประมาณ','ยอดขาย','จำนวนออเดอร์','AOV','COGS','กำไรสุทธิ','ROAS','ROI%','Ad/Rev%','Messages','คุยลึก','Cost/Msg','CTR%','% ปิดการขาย'];
+
+  function rowData(d,pg){
+    const a=d.pages[pg]||{},s=d.sales[pg]||{};
+    const rev=s.revenue||0,cogs=s.cogs||0,spend=a.spend||0,msg=a.messages||0,pur=a.purchases||0,eng=a.engaged3||0;
+    const net=rev-cogs-spend,roas=spend>0?rev/spend:0,roi=spend>0?net/spend*100:0,arPct=rev>0?spend/rev*100:0;
+    const aov=pur>0?rev/pur:0,cvr=msg>0?pur/msg*100:0;
+    return[F(spend),F(rev),pur,F(Math.round(aov)),F(cogs),F(net),FD(roas,2),FD(roi,1)+'%',FD(arPct,1)+'%',F(msg),F(eng),FD(a.costMsg||0,0),FD(a.ctr||0,2)+'%',FD(cvr,1)+'%'];
+  }
+  function totalRow(d){
+    const t=cT(d);
+    const aov=t.purchases>0?t.revenue/t.purchases:0;
+    const cvr=t.messages>0?t.purchases/t.messages*100:0;
+    const eng=PAGES.reduce((s,pg)=>s+((d.pages[pg]||{}).engaged3||0),0);
+    return[F(t.spend),F(t.revenue),t.purchases,F(Math.round(aov)),F(t.cogs),F(t.net),FD(t.roas,2),FD(t.spend>0?t.net/t.spend*100:0,1)+'%',FD(t.arPct,1)+'%',F(t.messages),F(eng),FD(t.cMsg,0),FD(t.ctr,2)+'%',FD(cvr,1)+'%'];
+  }
+
+  function buildTable(d,period,colorClass,totalClass){
+    let h=`<div class="cmp-block"><div class="cmp-header ${colorClass}">${pL(period)}</div><table class="cmp-tbl"><thead><tr><th>เพจ</th>`;
+    cols.forEach(c=>{h+=`<th>${c}</th>`;});
+    h+='</tr></thead><tbody>';
+    PAGES.forEach((pg,i)=>{
+      const vals=rowData(d,pg);
+      h+=`<tr><td>${PI[i]} ${pg}</td>`;
+      vals.forEach(v=>{h+=`<td>${v}</td>`;});
+      h+='</tr>';
+    });
+    const tv=totalRow(d);
+    h+=`<tr class="${totalClass}"><td>รวมทั้งหมด (Grand Total)</td>`;
+    tv.forEach(v=>{h+=`<td>${v}</td>`;});
+    h+='</tr></tbody></table></div>';
+    return h;
+  }
+
+  document.getElementById('p2-compare').innerHTML=
+    '<div class="slabel">เปรียบเทียบรายเพจ</div>'+
+    buildTable(dA,pickA,'month-a','cmp-total')+
+    buildTable(dB,pickB,'month-b','cmp-total-b');
+
+  // Auto Insights
+  const ins=[];
+  PAGES.forEach((pg,i)=>{
+    const aA=dA.pages[pg]||{},sA=dA.sales[pg]||{},aB=dB.pages[pg]||{},sB=dB.sales[pg]||{};
+    const revA=sA.revenue||0,revB=sB.revenue||0,spA=aA.spend||0,spB=aB.spend||0;
+    const netA=revA-(sA.cogs||0)-spA,netB=revB-(sB.cogs||0)-spB;
+    const arA=revA>0?spA/revA*100:0,arB=revB>0?spB/revB*100:0;
+    const revChg=pct(revB,revA);
+
+    if(revChg<-20) ins.push({type:'bad',icon:'🔴',title:`${PI[i]} ${pg} Revenue ลด ${Math.abs(revChg).toFixed(0)}%`,desc:`${pL(pickA)} ${FK(revA)}฿ → ${pL(pickB)} ${FK(revB)}฿`});
+    else if(revChg>15) ins.push({type:'good',icon:'📈',title:`${PI[i]} ${pg} Revenue เพิ่ม ${revChg.toFixed(0)}%`,desc:`${pL(pickA)} ${FK(revA)}฿ → ${pL(pickB)} ${FK(revB)}฿`});
+    if(arB>15) ins.push({type:'bad',icon:'⚠️',title:`${PI[i]} ${pg} Ad/Rev ${FD(arB,1)}% สูงเกิน`,desc:`Spend ${FK(spB)}฿ vs Revenue ${FK(revB)}฿ · เป้า ≤5%`});
+    else if(arB<=8) ins.push({type:'good',icon:'✅',title:`${PI[i]} ${pg} Ad/Rev ${FD(arB,1)}% ดี`,desc:`Spend ${FK(spB)}฿ → Revenue ${FK(revB)}฿`});
+    if((aB.costMsg||0)>70) ins.push({type:'warn',icon:'💡',title:`${PI[i]} ${pg} Cost/Msg ${FD(aB.costMsg,0)}฿ สูง`,desc:`เป้า ≤35฿ · ต้องปรับ Creative`});
+    if((aB.ctr||0)<2 && (aB.ctr||0)>0) ins.push({type:'warn',icon:'👀',title:`${PI[i]} ${pg} CTR ${FD(aB.ctr,2)}% ต่ำ`,desc:`เป้า ≥3%`});
+    if((aB.purchases||0)>=20) ins.push({type:'good',icon:'🎯',title:`${PI[i]} ${pg} Purchases ${aB.purchases} ใบ — CVR ดี`,desc:`Messages ${F(aB.messages||0)} → Purchases ${aB.purchases}`});
+    if(netB<0) ins.push({type:'bad',icon:'🔴',title:`${PI[i]} ${pg} ขาดทุนสุทธิ ${FK(Math.abs(netB))}฿`,desc:`Revenue - COGS - Ad = ${FK(netB)}฿`});
+  });
+  if(tB.spend<tA.spend && tB.revenue>tA.revenue) ins.push({type:'good',icon:'🔥',title:'Spend ลดแต่ Revenue เพิ่ม — Efficiency ดีขึ้น',desc:`Spend ${FK(tA.spend)}→${FK(tB.spend)}฿ · Rev ${FK(tA.revenue)}→${FK(tB.revenue)}฿`});
+
+  const half=Math.ceil(ins.length/2);
+  document.getElementById('p2-insights').innerHTML=`<div>${ins.slice(0,half).map(insH).join('')}</div><div>${ins.slice(half).map(insH).join('')}</div>`;
+
+  // Charts
+  p2Charts.forEach(c=>c.destroy());p2Charts=[];
+  const chartConf=[
+    {title:'Revenue แยกเพจ',fn:(d,pg)=>(d.sales[pg]||{}).revenue||0,fmtY:FK},
+    {title:'Cost/Msg แยกเพจ',fn:(d,pg)=>(d.pages[pg]||{}).costMsg||0,fmtY:v=>FD(v,0),bench:35},
+    {title:'CTR% แยกเพจ',fn:(d,pg)=>(d.pages[pg]||{}).ctr||0,fmtY:v=>FD(v,1),bench:3},
+    {title:'Ad/Revenue % แยกเพจ',fn:(d,pg)=>{const s=d.sales[pg]||{},a=d.pages[pg]||{};return(s.revenue||0)>0?(a.spend||0)/(s.revenue)*100:0;},fmtY:v=>FD(v,1),bench:5},
+  ];
+  const cc=document.getElementById('p2-charts');
+  cc.innerHTML=chartConf.map((_,i)=>`<div class="card"><div class="card-hd"><div class="ctitle">${chartConf[i].title}</div><div class="ctag">${pL(pickA)} vs ${pL(pickB)}</div></div><canvas id="p2ch${i}" height="106"></canvas></div>`).join('');
+  chartConf.forEach((cf,i)=>{
+    const vA=PAGES.map(pg=>cf.fn(dA,pg)),vB=PAGES.map(pg=>cf.fn(dB,pg));
+    const ds=[
+      {label:pL(pickA),data:vA,backgroundColor:PC.map(c=>c+'33'),borderColor:PC.map(c=>c+'88'),borderWidth:1,borderRadius:4},
+      {label:pL(pickB),data:vB,backgroundColor:PC.map(c=>c+'cc'),borderColor:PC,borderWidth:1.5,borderRadius:4},
+    ];
+    if(cf.bench!==undefined) ds.push({label:'เป้า '+cf.bench,data:Array(4).fill(cf.bench),type:'line',borderColor:'#dc262666',borderDash:[5,4],pointRadius:0,backgroundColor:'transparent'});
+    p2Charts.push(new Chart(document.getElementById('p2ch'+i),{type:'bar',data:{labels:PAGES,datasets:ds},options:{responsive:true,scales:{y:{grid:{color:'#e5e7eb'},ticks:{callback:v=>cf.fmtY(v)}},x:{grid:{display:false}}},plugins:{legend:{labels:{usePointStyle:true,font:{size:9}}}}}}));
+  });
+}
+
+function insH(ins){return`<div class="insight ${ins.type}"><div class="ins-icon">${ins.icon}</div><div><div class="ins-title">${ins.title}</div><div class="ins-desc">${ins.desc}</div></div></div>`;}
+
+// Notes
+function renderNotes(){
+  const list=document.getElementById('note-list');
+  if(!list)return;
+  list.innerHTML=analysisNotes.length===0?'<div style="text-align:center;padding:16px;color:var(--muted2);font-size:12px;">ยังไม่มีบันทึก</div>':
+    analysisNotes.map((n,i)=>`<div class="note-item"><div style="margin-top:2px;">📝</div><div class="note-text">${n.text}</div><div class="note-time">${n.time}</div><div class="note-del" onclick="delNote(${i})">×</div></div>`).join('');
+  localStorage.setItem('metaAdsNotes',JSON.stringify(analysisNotes));
+}
+function addNote(){
+  const inp=document.getElementById('note-input');
+  const text=inp.value.trim();if(!text)return;
+  const now=new Date();
+  const time=now.toLocaleDateString('th-TH',{day:'numeric',month:'short'})+' '+now.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+  analysisNotes.unshift({text,time});
+  inp.value='';renderNotes();
+}
+function delNote(i){analysisNotes.splice(i,1);renderNotes();}
+
+// ═══════ PAGE 4: BUDGET REQUEST ═══════
+let selP4='';
+
+function initP4(){
+  selP4=latestP;
+  renderP4Picker();
+  renderP4Summary();
+}
+function renderP4Picker(){
+  fillSelectors('sel-m4','sel-y4',selP4);
+}
+
+function renderP4Summary(){
+  const d=ALL[selP4],t=cT(d);
+  // Auto-fill spent
+  document.getElementById('p4-spent').value=Math.round(t.spend);
+  document.getElementById('p4-spent').placeholder=F(Math.round(t.spend));
+
+  // KPI cards
+  document.getElementById('p4-kpi').innerHTML=[
+    kC('Revenue (ยอดขาย)',FK(t.revenue)+'฿','var(--blue)','',pL(selP4),'b-blue',80),
+    kC('COGS (ต้นทุนสินค้า)',FK(t.cogs)+'฿','var(--red)','','GM '+FD(t.gm,1)+'%','b-amber',70),
+    kC('Ad Spend (ค่าโฆษณา)',FK(t.spend)+'฿','var(--amber)','','Ad/Rev '+FD(t.arPct,1)+'%','b-muted',65),
+    kC('Net Profit (กำไรสุทธิ)',FK(t.net)+'฿','var(--green)','','ROAS '+FD(t.roas,2)+'×','b-green',78),
+  ].join('');
+
+  // Summary table per page
+  let h='<table class="tbl"><thead><tr><th>เพจ</th><th>Revenue</th><th>COGS</th><th>Ad Spend</th><th>Gross Profit</th><th>Net Profit</th><th>ROAS</th><th>Ad/Rev%</th><th>Messages</th><th>Purchases</th></tr></thead><tbody>';
+  PAGES.forEach((pg,i)=>{
+    const a=d.pages[pg]||{},s=d.sales[pg]||{};
+    const rev=s.revenue||0,cogs=s.cogs||0,sp=a.spend||0,gr=rev-cogs,nt=gr-sp,roas=sp>0?rev/sp:0,ar=rev>0?sp/rev*100:0;
+    h+=`<tr><td><strong>${PI[i]} ${pg}</strong></td><td class="mono">${F(rev)}฿</td><td class="mono">${F(cogs)}฿</td><td class="mono">${F(sp)}฿</td><td class="mono" style="color:var(--green)">${F(gr)}฿</td><td class="mono" style="color:${nt>=0?'var(--green)':'var(--red)'}">${F(nt)}฿</td><td class="mono">${FD(roas,2)}×</td><td class="mono" style="color:${apC(ar)}">${FD(ar,1)}%</td><td class="mono">${F(a.messages||0)}</td><td class="mono">${a.purchases||0}</td></tr>`;
+  });
+  h+=`<tr class="total-row"><td><strong>📊 รวม</strong></td><td class="mono">${F(t.revenue)}฿</td><td class="mono">${F(t.cogs)}฿</td><td class="mono">${F(t.spend)}฿</td><td class="mono">${F(t.gross)}฿</td><td class="mono">${F(t.net)}฿</td><td class="mono">${FD(t.roas,2)}×</td><td class="mono">${FD(t.arPct,1)}%</td><td class="mono">${F(t.messages)}</td><td class="mono">${t.purchases}</td></tr></tbody></table>`;
+  document.getElementById('p4-summary-table').innerHTML=h;
+
+  // Hide results until calculated
+  document.getElementById('p4-results').style.display='none';
+}
+
+function calcP4(){
+  const d=ALL[selP4],t=cT(d);
+  const budget=+document.getElementById('p4-budget').value||300000;
+  const spent=+document.getElementById('p4-spent').value||0;
+  const burn=+document.getElementById('p4-burn').value||10000;
+  const days=+document.getElementById('p4-days').value||30;
+  const topup=+document.getElementById('p4-topup').value||0;
+  const note=document.getElementById('p4-note').value||'';
+
+  if(!topup){alert('กรุณาใส่จำนวนเงินที่ต้องการเบิก');return;}
+
+  const remain=Math.max(0,budget-spent);
+  const remainAfter=Math.max(0,remain-topup);
+  const daysLeft=burn>0?Math.floor(remainAfter/burn):0;
+  const usedPct=budget>0?(spent/budget*100):0;
+  const topupPct=budget>0?(topup/budget*100):0;
+
+  // Projections based on current ROAS & margins
+  const roas=t.roas;
+  const profitRatio=t.spend>0?t.net/t.spend:0;
+  const gmPct=t.gm;
+  const expRev=Math.round(topup*roas);
+  const expGross=Math.round(expRev*(gmPct/100));
+  const expNet=expGross-topup;
+  const expROI=topup>0?(expNet/topup*100):0;
+  const revPerDay=days>0?Math.round(t.revenue/days):0;
+  const profitPerDay=days>0?Math.round(t.net/days):0;
+
+  document.getElementById('p4-results').style.display='block';
+
+  const topupDaysNum=burn>0?topup/burn:0;
+  const topupDays=topupDaysNum.toFixed(1);
+  const totalDaysNum=burn>0?remainAfter/burn:0;
+  const totalDays=Math.round(totalDaysNum);
+  const tdColor=topupDaysNum<1.0?'var(--red)':topupDaysNum<1.5?'var(--amber)':'var(--green)';
+  const tdBadge=topupDaysNum<1.0?'b-red':topupDaysNum<1.5?'b-amber':'b-green';
+
+  // Calc KPI
+  document.getElementById('p4-calc-kpi').innerHTML=[
+    `<div class="card"><div class="ctitle">งบคงเหลือ (ก่อนเบิก)</div><div class="kv" style="color:${remain/budget>0.3?'var(--green)':'var(--red)'}">${FK(remain)}฿</div><div class="krow"><span class="badge ${remain/budget>0.3?'b-green':'b-red'}">ใช้ไป ${FD(usedPct,1)}%</span></div></div>`,
+    `<div class="card"><div class="ctitle">งบที่ขอเบิก</div><div class="kv" style="color:var(--blue)">${FK(topup)}฿</div><div class="krow"><span class="badge ${tdBadge}">งบนี้อยู่ได้อีก ${topupDays} วัน</span></div><div style="margin-top:8px;font-size:11px;color:var(--muted);">${F(topup)}฿ ÷ ${F(burn)}฿/วัน = <strong style="color:${tdColor}">${topupDays} วัน</strong></div></div>`,
+    `<div class="card"><div class="ctitle">คงเหลือหลังเบิก</div><div class="kv" style="color:${remainAfter/budget>0.2?'var(--green)':'var(--red)'}">${FK(remainAfter)}฿</div><div class="krow"><span class="badge b-blue">งบทั้งหมดอยู่ได้ ${totalDays} วัน</span></div><div style="margin-top:8px;font-size:11px;color:var(--muted);">${F(remainAfter)}฿ ÷ ${F(burn)}฿/วัน = ${totalDays} วัน</div></div>`,
+    `<div class="card"><div class="ctitle">ROAS ปัจจุบัน</div><div class="kv" style="color:var(--green)">${FD(roas,2)}×</div><div class="krow"><span class="badge b-green">ทุก 1฿ ได้คืน ${FD(roas,2)}฿</span></div></div>`,
+  ].join('');
+
+  // Budget status bar
+  document.getElementById('p4-budget-status').innerHTML=`
+    <div class="card-hd"><div class="ctitle">สถานะงบประมาณ</div><div class="ctag">${F(budget)}฿</div></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;">
+      <span style="color:var(--muted);">งบทั้งหมด</span><span class="mono" style="font-weight:600;">${F(budget)}฿</span>
+    </div>
+    <div class="budget-bar-wrap">
+      <div class="budget-bar-fill" style="width:${usedPct}%;background:linear-gradient(90deg,var(--amber),var(--red));"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:12px;">
+      <span>ใช้ไป ${F(spent)}฿ (${FD(usedPct,1)}%)</span>
+      <span>คงเหลือ ${F(remain)}฿</span>
+    </div>
+    <div style="border-top:1px dashed var(--border);padding-top:12px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+        <span style="color:var(--muted);">หักงบที่เบิก</span><span class="mono" style="color:var(--red);">-${F(topup)}฿</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;">
+        <span>คงเหลือหลังเบิก</span><span class="mono" style="color:${remainAfter>0?'var(--green)':'var(--red)'}">${F(remainAfter)}฿</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px;">
+        <span>÷ Burn ${F(burn)}฿/วัน</span><span class="mono">= งบทั้งหมดอยู่ได้ <strong>${totalDays} วัน</strong></span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:4px;">
+        <span style="color:var(--muted);">งบนี้อยู่ได้อีก</span><span class="mono" style="color:${tdColor};font-weight:600;">${topupDays} วัน</span>
+      </div>
+    </div>`;
+
+  // Projection
+  document.getElementById('p4-projection').innerHTML=`
+    <div class="card-hd"><div class="ctitle">คาดการณ์จากงบที่เบิก</div><div class="ctag">อิง ROAS ${FD(roas,2)}×</div></div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">คำนวณจากผลประกอบการจริง ${pL(selP4)}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="result-box"><div class="result-val" style="color:var(--blue)">${FK(expRev)}฿</div><div class="result-lbl">Revenue คาด</div></div>
+      <div class="result-box"><div class="result-val" style="color:var(--green)">${FK(expGross)}฿</div><div class="result-lbl">Gross Profit คาด</div></div>
+      <div class="result-box"><div class="result-val" style="color:${expNet>=0?'var(--green)':'var(--red)'}">${FK(expNet)}฿</div><div class="result-lbl">Net Profit คาด</div></div>
+      <div class="result-box"><div class="result-val" style="color:var(--violet)">${FD(expROI,0)}%</div><div class="result-lbl">ROI คาด</div></div>
+    </div>
+    <div style="margin-top:12px;padding:10px;background:var(--green-bg);border:1px solid var(--green-border);border-radius:var(--rs);font-size:12px;color:var(--green);line-height:1.7;">
+      ลงทุน <strong>${FK(topup)}฿</strong> → คาดว่าได้ Revenue <strong>${FK(expRev)}฿</strong> กำไรสุทธิ <strong>${FK(expNet)}฿</strong> (ROI ${FD(expROI,0)}%)
+    </div>`;
+
+  // ROI Justification
+  document.getElementById('p4-justification').innerHTML=`<div>
+    <div class="justify-item"><div class="justify-icon">📈</div><div><div class="justify-title" style="color:var(--green)">ทุก ${F(10000)}฿ ที่จ่ายโฆษณา → Revenue ${FK(Math.round(roas*10000))}฿</div><div class="justify-desc">ROAS ${pL(selP4)} = ${FD(roas,2)}× พิสูจน์จากข้อมูลจริง · Spend ${FK(t.spend)}฿ → Revenue ${FK(t.revenue)}฿</div></div></div>
+    <div class="justify-item"><div class="justify-icon">💰</div><div><div class="justify-title" style="color:var(--green)">Net Profit ${FK(t.net)}฿ จาก Spend ${FK(t.spend)}฿</div><div class="justify-desc">ROI = ${FD(t.spend>0?t.net/t.spend*100:0,0)}% · Gross Margin ${FD(t.gm,1)}% · คืนทุนพร้อมกำไร</div></div></div>
+    <div class="justify-item"><div class="justify-icon">🎯</div><div><div class="justify-title" style="color:var(--green)">Purchases ${t.purchases} ออเดอร์ · Messages ${F(t.messages)}</div><div class="justify-desc">CVR ${(t.messages>0?(t.purchases/t.messages*100):0).toFixed(1)}% · ลูกค้าจริงที่สั่งซื้อ</div></div></div>
+  </div><div>
+    <div class="justify-item"><div class="justify-icon">📅</div><div><div class="justify-title" style="color:var(--amber)">ไม่เติมงบ = เสีย Revenue ${FK(revPerDay)}฿/วัน</div><div class="justify-desc">Revenue เฉลี่ย ${FK(revPerDay)}฿/วัน · Net Profit ${FK(profitPerDay)}฿/วัน · ทุกวันที่โฆษณาหยุด = โอกาสที่หาย</div></div></div>
+    <div class="justify-item"><div class="justify-icon">🔥</div><div><div class="justify-title" style="color:var(--amber)">เบิก ${FK(topup)}฿ คาด Net Profit ${FK(expNet)}฿</div><div class="justify-desc">ROI คาด ${FD(expROI,0)}% · คืนทุนได้ ${FD(roas,1)} เท่า</div></div></div>
+    <div class="justify-item"><div class="justify-icon">📊</div><div><div class="justify-title">Gross Margin ${FD(t.gm,1)}%</div><div class="justify-desc">Revenue ${FK(t.revenue)}฿ - COGS ${FK(t.cogs)}฿ = Gross ${FK(t.gross)}฿ · Margin ยังสูง มีช่องทางเพิ่มงบได้</div></div></div>
+  </div>`;
+
+  // Document
+  const now=new Date();
+  const dateStr=now.toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('p4-document').innerHTML=`
+  <div class="doc-card">
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;font-family:'JetBrains Mono',monospace;">เอกสารขออนุมัติงบโฆษณา Meta Ads</div>
+      <div style="font-size:10px;color:var(--muted2);margin-top:4px;">วันที่ ${dateStr}</div>
+    </div>
+
+    <div style="font-size:14px;font-weight:700;color:var(--blue);margin-bottom:14px;">📊 ผลการดำเนินงาน — ${pL(selP4)}</div>
+    <div class="doc-row"><span class="doc-key">ยอดขาย (Revenue)</span><span class="doc-val" style="color:var(--blue)">${F(t.revenue)} บาท</span></div>
+    <div class="doc-row"><span class="doc-key">ต้นทุนสินค้า (COGS)</span><span class="doc-val">${F(t.cogs)} บาท</span></div>
+    <div class="doc-row"><span class="doc-key">กำไรขั้นต้น (Gross Profit)</span><span class="doc-val" style="color:var(--green)">${F(t.gross)} บาท</span></div>
+    <div class="doc-row"><span class="doc-key">Gross Margin</span><span class="doc-val">${FD(t.gm,1)}%</span></div>
+    <div class="doc-row"><span class="doc-key">ค่าโฆษณา (Ad Spend)</span><span class="doc-val" style="color:var(--amber)">${F(t.spend)} บาท</span></div>
+    <div class="doc-row"><span class="doc-key">กำไรสุทธิ (Net Profit)</span><span class="doc-val" style="color:var(--green)">${F(t.net)} บาท</span></div>
+    <div class="doc-row"><span class="doc-key">ROAS</span><span class="doc-val">${FD(t.roas,2)} เท่า</span></div>
+    <div class="doc-row"><span class="doc-key">ROI</span><span class="doc-val">${FD(t.spend>0?t.net/t.spend*100:0,1)}%</span></div>
+    <div class="doc-row"><span class="doc-key">ค่าโฆษณา / ยอดขาย</span><span class="doc-val" style="color:${apC(t.arPct)}">${FD(t.arPct,1)}%</span></div>
+    <div class="doc-row"><span class="doc-key">จำนวนข้อความ (Messages)</span><span class="doc-val">${F(t.messages)}</span></div>
+    <div class="doc-row"><span class="doc-key">จำนวนออเดอร์ (Purchases)</span><span class="doc-val">${t.purchases} ออเดอร์</span></div>
+
+    <div class="doc-section" style="color:var(--blue);">💰 รายละเอียดการเบิกงบ</div>
+    <div class="doc-row"><span class="doc-key">งบประมาณทั้งหมด</span><span class="doc-val">${F(budget)} บาท</span></div>
+    <div class="doc-row"><span class="doc-key">งบที่ใช้ไปแล้ว</span><span class="doc-val">${F(spent)} บาท (${FD(usedPct,1)}%)</span></div>
+    <div class="doc-row"><span class="doc-key">งบคงเหลือ (ก่อนเบิก)</span><span class="doc-val">${F(remain)} บาท</span></div>
+    <div class="doc-row"><span class="doc-key" style="font-weight:700;color:var(--text);">งบที่ขอเบิก</span><span class="doc-val" style="color:var(--blue);font-size:16px;">${F(topup)} บาท</span></div>
+    <div class="doc-row"><span class="doc-key">งบคงเหลือหลังเบิก</span><span class="doc-val">${F(remainAfter)} บาท</span></div>
+    <div class="doc-row"><span class="doc-key">Burn Rate</span><span class="doc-val">${F(burn)} บาท/วัน</span></div>
+    <div class="doc-row"><span class="doc-key">งบนี้อยู่ได้อีก</span><span class="doc-val" style="color:${tdColor}">${topupDays} วัน</span></div>
+    <div class="doc-row"><span class="doc-key">งบทั้งหมดอยู่ได้</span><span class="doc-val">${totalDays} วัน</span></div>
+    ${note?`<div class="doc-row"><span class="doc-key">หมายเหตุ</span><span class="doc-val">${note}</span></div>`:''}
+
+    <div class="doc-section" style="color:var(--green);">📈 ประมาณการผลตอบแทน (อิง ROAS ${FD(roas,2)}×)</div>
+    <div class="doc-row"><span class="doc-key">Revenue ที่คาดได้</span><span class="doc-val" style="color:var(--blue)">${F(expRev)} บาท</span></div>
+    <div class="doc-row"><span class="doc-key">Gross Profit ที่คาดได้</span><span class="doc-val" style="color:var(--green)">${F(expGross)} บาท</span></div>
+    <div class="doc-row"><span class="doc-key">Net Profit ที่คาดได้</span><span class="doc-val" style="color:var(--green)">${F(expNet)} บาท</span></div>
+    <div class="doc-row"><span class="doc-key">ROI ที่คาดได้</span><span class="doc-val">${FD(expROI,0)}%</span></div>
+
+    <div class="doc-footer">
+      <strong style="color:var(--blue);">สรุป:</strong> จากผลดำเนินงานจริง ${pL(selP4)} ทุก 1 บาทที่ลงทุนโฆษณา Meta ได้รับกลับมา <strong>${FD(roas,2)} บาท</strong> · กำไรสุทธิ <strong>${FK(profitPerDay)} บาท/วัน</strong> · การเบิกงบ <strong>${FK(topup)} บาท</strong> คาดว่าจะสร้าง Revenue <strong>${FK(expRev)} บาท</strong> และ Net Profit <strong>${FK(expNet)} บาท</strong>
+    </div>
+
+    <div style="margin-top:28px;display:flex;justify-content:space-between;">
+      <div style="text-align:center;"><div style="border-top:1px solid var(--border);width:180px;margin-bottom:6px;"></div><div style="font-size:11px;color:var(--muted);">ผู้ขออนุมัติ</div></div>
+      <div style="text-align:center;"><div style="border-top:1px solid var(--border);width:180px;margin-bottom:6px;"></div><div style="font-size:11px;color:var(--muted);">ผู้อนุมัติ</div></div>
+    </div>
+  </div>`;
+
+  // Scroll to results
+  document.getElementById('p4-results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+</script>
+</body>
+</html>
